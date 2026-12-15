@@ -1,6 +1,7 @@
 
 let y44_var1;
 
+// Load song
 fetch("./12 13 25 test mid file.mid")
 .then(async (a) => {
     let c = await a.arrayBuffer()
@@ -35,6 +36,10 @@ fetch("./12 13 25 test mid file.mid")
 
 /*
 One hex digit = 4 bits = 0.5 bytes
+
+Key1 -> 4b657931
+Key2 -> 4b657932
+and so forth
 */
 function look_at_me(myHexString) {
     let track_header = "4d54726b"
@@ -44,7 +49,13 @@ function look_at_me(myHexString) {
 
     // Song information
     let songInfo = {
-        "tempo": 500000
+        "tempo": 500000,
+        notes : {
+            key1: [],
+            key2: [],
+            key3: [],
+            key4: []
+        } // (time, key1/key2/key3/key4 )
     }
 
     for (let i = 0; i < conveyor_belt.length; i++) {
@@ -56,31 +67,30 @@ function look_at_me(myHexString) {
         let track_length = current_track_data.substring(0, 8)
         current_track_data = current_track_data.substring(8)
 
-        let deltaTimeString = ""
-        //'00ff58040402180800ff2f00'
+        let current_track_name = "";
+        // Iterate through the track event by event
         while (current_track_data.length > 0) {
             console.log(current_track_data)
-            while (parseInt(current_track_data[0], 16) >= 8) {
-                deltaTimeString += current_track_data.substring(0, 2)
-                current_track_data = current_track_data.substring(2)
-            }
-            deltaTimeString += current_track_data.substring(0, 2)
-            current_track_data = current_track_data.substring(2)
-
-            console.log(`Delta time: ${deltaTimeString}`)
+            
+            current_delta_stuff = vlq_bullshit(current_track_data)
+            
+            current_track_data = current_track_data.substring(current_delta_stuff.vlq_len)
 
             console.log(current_track_data)
 
             // meta-event switch?
             if (current_track_data.substring(0, 2) == "ff") {
                 switch (current_track_data.substring(2, 4)) {
-                    case "51": // FF51
+                    case "51": // ff51
                         songInfo.tempo = parseInt(current_track_data.substring(6, 12), 16)
                         
                         current_track_data = current_track_data.substring(12)
                         break;
                     case "2f":
                         current_track_data = "";
+                        break;
+                    case "03": //ff0304 (in my case the 04 is predetermined so idc)
+                        current_track_name = current_track_data.substring(6, 14)
                         break;
                     default:
                         let oop = vlq_bullshit(current_track_data.substring(4))
@@ -90,8 +100,25 @@ function look_at_me(myHexString) {
                         break;
                 }
             }
+            else { // for general tracks
+                switch (current_track_data.substring(0, 2)) {
+                    case "e1":
+                    case "b1":
+                        current_track_data = current_track_data.substring(6)
+                        break;
+                    case "c1":
+                        current_track_data = current_track_data.substring(4)
+                        break;
+                    case "91": //note on
 
-            break;
+                        break;
+                    default:
+                        break;
+                }
+            }
+            
+            
+            
         }
         
     }

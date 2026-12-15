@@ -9,7 +9,7 @@
 <body>
   <!-- Your visible content goes here -->
    <div style="background-color: beige; height: 80px; width: 100%; margin: 0; padding: 0;">
-        <div style="height: 25%; width: 100px; background-color: blanchedalmond; text-align: center; padding: auto 0; display: inline-block; ">Score: 56</div>
+        <div style="height: 25%; width: 100px; background-color: blanchedalmond; text-align: center; padding: auto 0; display: inline-block; " id="score_label">Score: 56</div>
    </div>
 
    <div style="background-color: aliceblue; width: 100%; height: calc(100% - 80px); position: relative;">
@@ -18,7 +18,7 @@
 
    </div>
    
-  <!-- <script src="script.js"></script> -->
+  <script src="script.js"></script>
    <script src="midiThingy.js">
 
     

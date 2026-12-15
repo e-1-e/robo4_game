@@ -1,3 +1,5 @@
+let score = 0;
+
 const mainCanv = document.querySelector("#y44_mainCanv");
 const dpr = window.devicePixelRatio || 1;
 
@@ -44,16 +46,16 @@ function myFunction2 () {
 function draw(){
     ctx.clearRect(0 ,0, mainCanv.clientWidth, mainCanv.clientHeight);
     ctx.fillStyle = "black"
-    ctx.fillRect(0, mainCanv.clientHeight * noteStates[0], mainCanv.clientWidth * 0.25, mainCanv.clientHeight * 0.2)
+    ctx.fillRect(0, mainCanv.clientHeight * noteStates[0], mainCanv.clientWidth * 0.25, mainCanv.clientHeight * 0.1)
 
     ctx.fillStyle = "red"
-    ctx.fillRect(mainCanv.clientWidth * 0.25, mainCanv.clientHeight * noteStates[1], mainCanv.clientWidth * 0.25, mainCanv.clientHeight * 0.2)
+    ctx.fillRect(mainCanv.clientWidth * 0.25, mainCanv.clientHeight * noteStates[1], mainCanv.clientWidth * 0.25, mainCanv.clientHeight * 0.1)
 
     ctx.fillStyle = "black"
-    ctx.fillRect(mainCanv.clientWidth * 0.5, mainCanv.clientHeight * noteStates[2], mainCanv.clientWidth * 0.25, mainCanv.clientHeight * 0.2)
+    ctx.fillRect(mainCanv.clientWidth * 0.5, mainCanv.clientHeight * noteStates[2], mainCanv.clientWidth * 0.25, mainCanv.clientHeight * 0.1)
     
     ctx.fillStyle = "red"
-    ctx.fillRect(mainCanv.clientWidth * 0.75, mainCanv.clientHeight * noteStates[3], mainCanv.clientWidth * 0.25, mainCanv.clientHeight * 0.2)
+    ctx.fillRect(mainCanv.clientWidth * 0.75, mainCanv.clientHeight * noteStates[3], mainCanv.clientWidth * 0.25, mainCanv.clientHeight * 0.1)
 
 
     // bottom stuff?
@@ -77,28 +79,36 @@ window.addEventListener("keydown", evont => {
     evont.preventDefault()
     if (evont.key == "d") {
         if (Math.abs(noteStates[0] - 0.6) < 0.15) {
-            noteStates[0] = -0.2
+            noteStates[0] -= 1
+            score += 100 * (1 - Math.abs(noteStates[0] - 0.6))
+            document.querySelector("#score_label").innerText = `Score: ${Math.round(score)}`
             invisibilityCounters[0] = 1;
         }
         console.log(invisibilityCounters);
     }
     if (evont.key == "f") {
         if (Math.abs(noteStates[1] - 0.6) < 0.15) {
-            noteStates[1] = -0.2
+            noteStates[1] -= 1
+            score += 100 * (1 - Math.abs(noteStates[0] - 0.6))
+            document.querySelector("#score_label").innerText = `Score: ${Math.round(score)}`
             invisibilityCounters[1] = 1;
         }
         console.log(invisibilityCounters);
     }
     if (evont.key == "j") {
         if (Math.abs(noteStates[2] - 0.6) < 0.15) {
-            noteStates[2] = -0.2
+            noteStates[2] -= 1
+            score += 100 * (1 - Math.abs(noteStates[0] - 0.6))
+            document.querySelector("#score_label").innerText = `Score: ${Math.round(score)}`
             invisibilityCounters[2] = 1;
         }
         console.log(invisibilityCounters);
     }
     if (evont.key == "k") {
         if (Math.abs(noteStates[3] - 0.6) < 0.15) {
-            noteStates[3] = -0.2
+            noteStates[3] -= 1
+            score += 100 * (1 - Math.abs(noteStates[0] - 0.6))
+            document.querySelector("#score_label").innerText = `Score: ${Math.round(score)}`
             invisibilityCounters[3] = 1;
         }
         console.log(invisibilityCounters);
