@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Your visible content goes here -->
+   <div style="background-color: beige; height: 80px; width: 100%; margin: 0; padding: 0;">
+        <div style="height: 25%; width: 100px; background-color: blanchedalmond; text-align: center; padding: auto 0; display: inline-block; ">Score: 56</div>
+   </div>
+
+   <div style="background-color: aliceblue; width: 100%; height: calc(100% - 80px); position: relative;">
+        <canvas id="y44_fxCanv" style="border: 1px solid black; width: 98%; height: 95%; margin: 0 auto; position: absolute; top: 20px; display: block;"></canvas>
+        <canvas id="y44_mainCanv" style="border: 1px solid black; width: 98%; height: 95%; margin: 0 auto; position: absolute; top: 20px; display: block;"></canvas>
+
+   </div>
+   
+  <!-- <script src="script.js"></script> -->
+   <script src="midiThingy.js">
+
+    
+   </script>
+</body>
+</html>
