@@ -1,5 +1,6 @@
 
 let y44_var1;
+let my_song_info;
 
 // Load song
 fetch("./12 13 25 test mid file.mid")
@@ -28,7 +29,9 @@ fetch("./12 13 25 test mid file.mid")
     
 
     //console.log(b)
-    look_at_me(b);
+    my_song_info = look_at_me(b);
+    game(my_song_info)
+    return my_song_info;
 })
 .catch( e => {
     console.log(e)
@@ -47,9 +50,14 @@ function look_at_me(myHexString) {
 
     console.log(conveyor_belt);
 
-    // Song information
+    /*
+    Song information
+
+    Seconds = delta notes * (1/ppq) * tempo * (1 second/1000000 microseconds)
+    */
     let songInfo = {
-        "tempo": 500000,
+        "tempo": 500000, // microseconds per quarter note
+        "ppq": 0, // delta notes per quarter note
         notes : {
             key1: [],
             key2: [],
@@ -59,24 +67,30 @@ function look_at_me(myHexString) {
     }
 
     for (let i = 0; i < conveyor_belt.length; i++) {
+        let current_track_data = new String(conveyor_belt[i])
+        
         if (i == 0){
+            let division = current_track_data.slice(-4)
+            songInfo.ppq = parseInt(division, 16)
             continue; // header part
         }
 
-        let current_track_data = new String(conveyor_belt[i])
         let track_length = current_track_data.substring(0, 8)
         current_track_data = current_track_data.substring(8)
+        let time_counter = 0;
+
+
 
         let current_track_name = "";
         // Iterate through the track event by event
         while (current_track_data.length > 0) {
-            console.log(current_track_data)
+            //console.log(current_track_data)
             
             current_delta_stuff = vlq_bullshit(current_track_data)
             
             current_track_data = current_track_data.substring(current_delta_stuff.vlq_len)
 
-            console.log(current_track_data)
+            //console.log(current_track_data)
 
             // meta-event switch?
             if (current_track_data.substring(0, 2) == "ff") {
@@ -109,8 +123,19 @@ function look_at_me(myHexString) {
                     case "c1":
                         current_track_data = current_track_data.substring(4)
                         break;
+                    case "92":
+                    case "94":
+                    case "93":
                     case "91": //note on
-
+                        // Add to song.notes but make sure to add to right track (reason why we have yet another switch)
+                        let mappings = {
+                            "4b657931": "key1",
+                            "4b657932": "key2",
+                            "4b657933": "key3",
+                            "4b657934": "key4"
+                        }
+                        songInfo.notes[mappings[current_track_name]].push(time_counter + current_delta_stuff.num_result)
+                        time_counter += current_delta_stuff.num_result
                         break;
                     default:
                         break;
@@ -122,7 +147,7 @@ function look_at_me(myHexString) {
         }
         
     }
-
+    return songInfo;
 }
 
 
@@ -136,7 +161,7 @@ function vlq_bullshit(read_me){
         
         // Convert byte to binary string?
         let VLQ_binary = parseInt(current_byte, 16).toString(2).padStart(8, 0);
-        console.log(`VLQ bin: ${VLQ_binary}`)
+        //console.log(`VLQ bin: ${VLQ_binary}`)
 
         // Every regular VLQ byte works like this: leftmost bit is the MSB and the other 7 bits are the actual data. 
         full_data_string = full_data_string.concat(VLQ_binary.substring(1))
@@ -147,7 +172,7 @@ function vlq_bullshit(read_me){
             read_me = read_me.substring(2)
         }
     }
-    console.log(`Full data string: ${full_data_string}`)
+    //console.log(`Full data string: ${full_data_string}`)
     let decimal_result = parseInt(full_data_string, 2)
     return {
         "vlq_len": stupidLen,
