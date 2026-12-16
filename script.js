@@ -1,3 +1,19 @@
+let note_velocity = 500 // xx units of height per second?
+/*
+let songInfo = {
+    "tempo": 500000, // microseconds per quarter note
+    "ppq": 0, // delta notes per quarter note
+    notes : {
+        key1: [],
+        key2: [],
+        key3: [],
+        key4: []
+    } // (time, key1/key2/key3/key4 )
+}
+*/
+
+let prev_time = Date.now()/1000
+
 function game(song_info){
     let score = 0;
 
@@ -17,7 +33,15 @@ function game(song_info){
     const ftxCtx = fxCanv.getContext("2d");
     ftxCtx.scale(dpr, dpr);
 
-    let noteStates = [0, 0.2, 0.1, 0.3]
+    song_info.notes.key1 =  song_info.notes.key1.map(a => a + 5)
+    song_info.notes.key2 =  song_info.notes.key2.map(a => a + 5)
+    song_info.notes.key3 =  song_info.notes.key3.map(a => a + 5)
+    song_info.notes.key4 =  song_info.notes.key4.map(a => a + 5)
+
+    setTimeout(async () => {
+        document.querySelector("#game_music").play()
+    }, 5000)
+
 
 
     var invisibilityCounters = [0, 0, 0, 0]
@@ -45,72 +69,110 @@ function game(song_info){
     }
 
     function draw(){
+        let current_time = Date.now()/1000
+
         ctx.clearRect(0 ,0, mainCanv.clientWidth, mainCanv.clientHeight);
-        ctx.fillStyle = "black"
-        ctx.fillRect(0, mainCanv.clientHeight * noteStates[0], mainCanv.clientWidth * 0.25, mainCanv.clientHeight * 0.1)
-
-        ctx.fillStyle = "red"
-        ctx.fillRect(mainCanv.clientWidth * 0.25, mainCanv.clientHeight * noteStates[1], mainCanv.clientWidth * 0.25, mainCanv.clientHeight * 0.1)
 
         ctx.fillStyle = "black"
-        ctx.fillRect(mainCanv.clientWidth * 0.5, mainCanv.clientHeight * noteStates[2], mainCanv.clientWidth * 0.25, mainCanv.clientHeight * 0.1)
+        for (let i = 0; i < song_info.notes.key1.length; i++) {
+            if (song_info.notes.key1[i] < mainCanv.clientHeight/note_velocity) {
+                ctx.fillRect(0, mainCanv.clientHeight - note_velocity * song_info.notes.key1[i], mainCanv.clientWidth * 0.25, 10)
+            }
+            song_info.notes.key1[i] -= current_time - prev_time
+        }
+        if (song_info.notes.key1[0] < target_time - t_margin) {
+            song_info.notes.key1.shift()
+        }
+
         
-        ctx.fillStyle = "red"
-        ctx.fillRect(mainCanv.clientWidth * 0.75, mainCanv.clientHeight * noteStates[3], mainCanv.clientWidth * 0.25, mainCanv.clientHeight * 0.1)
+        ctx.fillStyle = "orange"
+        for (let i = 0; i < song_info.notes.key2.length; i++) {
+            if (song_info.notes.key2[i] < mainCanv.clientHeight/note_velocity) {
+                ctx.fillRect(mainCanv.clientWidth * 0.25, mainCanv.clientHeight - note_velocity * song_info.notes.key2[i], mainCanv.clientWidth * 0.25, 10)
+            }
+            song_info.notes.key2[i] -= current_time - prev_time
+        }
+        if (song_info.notes.key2[0] < target_time - t_margin) {
+            song_info.notes.key2.shift()
+        }
 
+        
+        ctx.fillStyle = "black"
+        for (let i = 0; i < song_info.notes.key3.length; i++) {
+            if (song_info.notes.key3[i] < mainCanv.clientHeight/note_velocity) {
+                ctx.fillRect(mainCanv.clientWidth * 0.5, mainCanv.clientHeight - note_velocity * song_info.notes.key3[i], mainCanv.clientWidth * 0.25, 10)
+            }
+            song_info.notes.key3[i] -= current_time - prev_time
+        }
+        if (song_info.notes.key3[0] < target_time - t_margin) {
+            song_info.notes.key3.shift()
+        }
+
+        
+        ctx.fillStyle = "orange"
+        for (let i = 0; i < song_info.notes.key4.length; i++) {
+            if (song_info.notes.key4[i] < mainCanv.clientHeight/note_velocity) {
+                ctx.fillRect(mainCanv.clientWidth * 0.75, mainCanv.clientHeight - note_velocity * song_info.notes.key4[i], mainCanv.clientWidth * 0.25, 10)
+            }
+            song_info.notes.key4[i] -= current_time - prev_time
+        }
+        if (song_info.notes.key4[0] < target_time - t_margin) {
+            song_info.notes.key4.shift()
+        }
 
         // bottom stuff?
         ctx.fillStyle="green"
         ctx.fillRect(0, mainCanv.clientHeight * (1 - 0.25), mainCanv.clientWidth, mainCanv.clientHeight * 0.04)
         
-        for (let i = 0; i < 4; i++) {
-            noteStates[i] += 1/60;
-            if (noteStates[i] > 0.8) {
-                noteStates[i] = -0.2;
-            }
-        }
-        
+
+        prev_time = current_time
         window.requestAnimationFrame(draw);
     }
 
     window.requestAnimationFrame(draw);
     window.requestAnimationFrame(myFunction2);
-
+    
+    console.log(`Threshold time: ${mainCanv.clientHeight/note_velocity}`)
+    let target_time = mainCanv.clientHeight * 0.25/note_velocity
+    let t_margin = 0.5
+    console.log(`Target time: ${target_time}`)
     window.addEventListener("keydown", evont => {
         evont.preventDefault()
         if (evont.key == "d") {
-            if (Math.abs(noteStates[0] - 0.6) < 0.15) {
-                noteStates[0] -= 1
-                score += 100 * (1 - Math.abs(noteStates[0] - 0.6))
+            console.log(song_info.notes)
+            console.log(`${song_info.notes.key1[0]} vs ${target_time}`)
+            if (Math.abs(song_info.notes.key1[0] - target_time) < t_margin) {
+                score += 100 * (1 - Math.abs(song_info.notes.key1[0] - target_time))
                 document.querySelector("#score_label").innerText = `Score: ${Math.round(score)}`
                 invisibilityCounters[0] = 1;
+                song_info.notes.key1.shift()
             }
             console.log(invisibilityCounters);
         }
         if (evont.key == "f") {
-            if (Math.abs(noteStates[1] - 0.6) < 0.15) {
-                noteStates[1] -= 1
-                score += 100 * (1 - Math.abs(noteStates[0] - 0.6))
+            if (Math.abs(song_info.notes.key2[0] - target_time) < t_margin) {
+                score += 100 * (1 - Math.abs(song_info.notes.key2[0] - target_time))
                 document.querySelector("#score_label").innerText = `Score: ${Math.round(score)}`
                 invisibilityCounters[1] = 1;
+                song_info.notes.key2.shift()
             }
             console.log(invisibilityCounters);
         }
         if (evont.key == "j") {
-            if (Math.abs(noteStates[2] - 0.6) < 0.15) {
-                noteStates[2] -= 1
-                score += 100 * (1 - Math.abs(noteStates[0] - 0.6))
+            if (Math.abs(song_info.notes.key3[0] - target_time) < t_margin) {
+                score += 100 * (1 - Math.abs(song_info.notes.key3[0] - target_time))
                 document.querySelector("#score_label").innerText = `Score: ${Math.round(score)}`
                 invisibilityCounters[2] = 1;
+                song_info.notes.key3.shift()
             }
             console.log(invisibilityCounters);
         }
         if (evont.key == "k") {
-            if (Math.abs(noteStates[3] - 0.6) < 0.15) {
-                noteStates[3] -= 1
-                score += 100 * (1 - Math.abs(noteStates[0] - 0.6))
+            if (Math.abs(song_info.notes.key4[0] - target_time) < t_margin) {
+                score += 100 * (1 - Math.abs(song_info.notes.key4[0] - target_time))
                 document.querySelector("#score_label").innerText = `Score: ${Math.round(score)}`
                 invisibilityCounters[3] = 1;
+                song_info.notes.key4.shift()
             }
             console.log(invisibilityCounters);
         }

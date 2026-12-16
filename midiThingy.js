@@ -134,7 +134,8 @@ function look_at_me(myHexString) {
                             "4b657933": "key3",
                             "4b657934": "key4"
                         }
-                        songInfo.notes[mappings[current_track_name]].push(time_counter + current_delta_stuff.num_result)
+                        let t_in_seconds = (time_counter + current_delta_stuff.num_result) * (1/songInfo.ppq) * songInfo.tempo * (1/1000000)
+                        songInfo.notes[mappings[current_track_name]].push(t_in_seconds)
                         time_counter += current_delta_stuff.num_result
                         break;
                     default:
