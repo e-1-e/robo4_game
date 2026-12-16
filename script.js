@@ -11,8 +11,9 @@ let songInfo = {
     } // (time, key1/key2/key3/key4 )
 }
 */
-
+let start_time = Date.now()/1000
 let prev_time = Date.now()/1000
+
 
 function game(song_info){
     let score = 0;
@@ -38,9 +39,6 @@ function game(song_info){
     song_info.notes.key3 =  song_info.notes.key3.map(a => a + 5)
     song_info.notes.key4 =  song_info.notes.key4.map(a => a + 5)
 
-    setTimeout(async () => {
-        document.querySelector("#game_music").play()
-    }, 5000)
 
 
 
@@ -71,6 +69,10 @@ function game(song_info){
     function draw(){
         let current_time = Date.now()/1000
 
+        if (current_time - start_time >= 5) {
+            
+        }
+
         ctx.clearRect(0 ,0, mainCanv.clientWidth, mainCanv.clientHeight);
 
         ctx.fillStyle = "black"
@@ -82,6 +84,7 @@ function game(song_info){
         }
         if (song_info.notes.key1[0] < target_time - t_margin) {
             song_info.notes.key1.shift()
+            document.querySelector("#game_music").play()
         }
 
         
@@ -146,6 +149,7 @@ function game(song_info){
                 document.querySelector("#score_label").innerText = `Score: ${Math.round(score)}`
                 invisibilityCounters[0] = 1;
                 song_info.notes.key1.shift()
+                document.querySelector("#game_music").play()
             }
             console.log(invisibilityCounters);
         }

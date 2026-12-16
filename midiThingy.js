@@ -3,38 +3,40 @@ let y44_var1;
 let my_song_info;
 
 // Load song
-fetch("./12 13 25 test mid file.mid")
-.then(async (a) => {
-    let c = await a.arrayBuffer()
-    let h = new Uint8Array(c)
-    console.log(h)
-    y44_var1 = h.toHex()
+window.addEventListener("load", () => {
+    fetch("./12 13 25 test mid file.mid")
+    .then(async (a) => {
+        let c = await a.arrayBuffer()
+        let h = new Uint8Array(c)
+        console.log(h)
+        y44_var1 = h.toHex()
 
-    return y44_var1
-})
-.then( b => {
-    // parse midi data 
-    let headerString = y44_var1.substring(0, y44_var1.indexOf("4d54726b"))
-    let bananaStirng = y44_var1.substring(y44_var1.indexOf("4d54726b"))
-    let bangana = bananaStirng.split("4d54726b")
+        return y44_var1
+    })
+    .then( b => {
+        // parse midi data 
+        let headerString = y44_var1.substring(0, y44_var1.indexOf("4d54726b"))
+        let bananaStirng = y44_var1.substring(y44_var1.indexOf("4d54726b"))
+        let bangana = bananaStirng.split("4d54726b")
 
-    let tempo = parseInt(
-    bananaStirng.substring(
-        bananaStirng.indexOf("ff5103") + 6,
-        bananaStirng.indexOf("ff5103") + 12
-    ),
-    16
-    )
+        let tempo = parseInt(
+        bananaStirng.substring(
+            bananaStirng.indexOf("ff5103") + 6,
+            bananaStirng.indexOf("ff5103") + 12
+        ),
+        16
+        )
 
-    
+        
 
-    //console.log(b)
-    my_song_info = look_at_me(b);
-    game(my_song_info)
-    return my_song_info;
-})
-.catch( e => {
-    console.log(e)
+        //console.log(b)
+        my_song_info = look_at_me(b);
+        game(my_song_info)
+        return my_song_info;
+    })
+    .catch( e => {
+        console.log(e)
+    })
 })
 
 /*
@@ -63,7 +65,13 @@ function look_at_me(myHexString) {
             key2: [],
             key3: [],
             key4: []
-        } // (time, key1/key2/key3/key4 )
+        }, // (time, key1/key2/key3/key4 ),
+        baseNotes : {
+            key1: [],
+            key2: [],
+            key3: [],
+            key4: []
+        }
     }
 
     for (let i = 0; i < conveyor_belt.length; i++) {
@@ -87,6 +95,11 @@ function look_at_me(myHexString) {
             //console.log(current_track_data)
             
             current_delta_stuff = vlq_bullshit(current_track_data)
+
+            if (current_delta_stuff.num_result == 64) {
+                console.log("ALERRRR")
+                console.log(current_track_data)
+            }
             
             current_track_data = current_track_data.substring(current_delta_stuff.vlq_len)
 
@@ -117,10 +130,19 @@ function look_at_me(myHexString) {
             else { // for general tracks
                 switch (current_track_data.substring(0, 2)) {
                     case "e1":
+                    case "e2":
+                    case "e3":
+                    case "e4":
                     case "b1":
+                    case "b2":
+                    case "b3":
+                    case "b4":
                         current_track_data = current_track_data.substring(6)
                         break;
                     case "c1":
+                    case "c2":
+                    case "c3":
+                    case "c4":
                         current_track_data = current_track_data.substring(4)
                         break;
                     case "92":
@@ -135,8 +157,19 @@ function look_at_me(myHexString) {
                             "4b657934": "key4"
                         }
                         let t_in_seconds = (time_counter + current_delta_stuff.num_result) * (1/songInfo.ppq) * songInfo.tempo * (1/1000000)
+                        console.log(`${current_track_name}, ${current_delta_stuff.num_result}`)
                         songInfo.notes[mappings[current_track_name]].push(t_in_seconds)
+                        songInfo.baseNotes[mappings[current_track_name]].push(time_counter + current_delta_stuff.num_result)
                         time_counter += current_delta_stuff.num_result
+                        current_track_data = current_track_data.substring(6)
+                        break;
+                    case "81":
+                    case "82":
+                    case "83":
+                    case "84":
+                        console.log(`${current_track_name}, ${current_delta_stuff.num_result}`)
+                        time_counter += current_delta_stuff.num_result
+                        current_track_data = current_track_data.substring(6)
                         break;
                     default:
                         break;
@@ -148,7 +181,9 @@ function look_at_me(myHexString) {
         }
         
     }
-    return songInfo;
+    console.log("Complete song info: ")
+    console.log(songInfo)
+    return JSON.parse(JSON.stringify(songInfo));
 }
 
 
