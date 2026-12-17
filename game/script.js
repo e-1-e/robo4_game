@@ -125,7 +125,7 @@ function game(song_info){
             if (document.querySelector("#game_music").ended) {
                 document.querySelector("#game_over_box").style.visibility = "visible";
                 document.querySelector("#game_over_music").play();
-                document.querySelector("#game_over_score").innerText = `Score: ${score}`
+                document.querySelector("#game_over_score").innerText = `Score: ${Math.round(score)}`
             }
             return;
         }
