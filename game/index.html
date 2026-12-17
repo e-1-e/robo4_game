@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Your visible content goes here -->
+   <div style="background-color: beige; height: 80px; width: 100%; margin: 0; padding: 0; position: relative; display: flex; align-items: center;">
+        <button id="settings_btn">Settings</button>
+
+        <div style="height: 30%; width: 100px; background-color: blanchedalmond; text-align: center; padding: 1% 0; display: inline-block; margin: auto 2%; line-height: 23px; border: 1px solid black; border-radius: 12px;" id="score_label">Score: 5</div>
+
+        <button style="background-color: grey;" id="play_btn">Play</button>
+   </div>
+
+   <div style="background-color: aliceblue; width: 100%; height: calc(100% - 80px); position: relative; display: flex; flex-direction: column; align-items: center;">
+        <canvas id="y44_fxCanv" style="border: 1px solid black; width: 98%; height: 95%; margin: 0 auto; max-width: 800px; position: absolute; top: 20px; display: block;"></canvas>
+        <canvas id="y44_mainCanv" style="border: 1px solid black; width: 98%; height: 95%; margin: 0 auto; max-width: 800px; position: absolute; top: 20px; display: block;"></canvas>
+
+   </div>
+
+   <div style="width: 80%; height: 80%; position:fixed; background-color: #cea84955; top: 10%; left: 10%; border-radius: 18px; border: 2px solid black; " id="settings_box">
+     <button style="height: 35px; width: 30px; margin: auto 5px;" id="close_settings_btn">X</button>
+     <div style="width: calc(100% - 70px); height: 20px; text-align: center; margin: 10px auto 5px; display: inline-block; font-size: 20px; background-color: rgb(254, 221, 143); border-radius: 5px; padding: 7px 0 13px; border: 1px solid black; font-family: math; font-weight: 800;" id ="settings_btn">Settings</div>
+     
+     <div style="width: 100%; height: 30px; text-align: center; margin: 5px 0;">Keybinds</div>
+     <div style="width: 100%; height: 40px; text-align: center; margin: 5px 0;  display: flex; align-items: center;" id = "settings_keybind_container">
+          <button style="height: 100%; margin: 0px 5%; width: 15%;">d</button>
+          <button style="height: 100%; margin: 0px 5%; width: 15%;">f</button>
+          <button style="height: 100%; margin: 0px 5%; width: 15%;">j</button>
+          <button style="height: 100%; margin: 0px 5%; width: 15%;">k</button>
+     </div>
+   </div>
+   
+   <div style="width: 80%; height: 80%; position:fixed; background-color: #cea84955; top: 10%; left: 10%; border-radius: 18px; border: 2px solid black; background: url('./good game.png'); background-size: 100% 100%; display: flex; align-items: center; flex-direction: column; justify-content: center; visibility: hidden;" id="game_over_box">
+     <div style="width: 25%; height: 20px; text-align: center; margin: 10px auto 5px; display: inline-block; font-size: 20px; background-color: rgb(254, 221, 143); border-radius: 5px; padding: 7px 0 13px; border: 1px solid black; font-family: math; font-weight: 800;" id="game_over_score">Score: 67</div>
+
+     <button style="width: 25%; height: 40px; text-align: center; margin: 10px auto 5px; display: inline-block; font-size: 20px; background-color: rgb(254, 221, 143); border-radius: 5px; padding: 7px 0 8px; border: 1px solid black; font-family: math; font-weight: 800;" onclick="window.location = '../../'">Return</button>
+
+   </div>
+
+   <audio preload="auto" src="./Lofi Thursday Song 2.mp3" id="game_music" hidden></audio>
+   <audio preload="auto" src="./game over theme.wav" id="game_over_music" hidden loop></audio>
+  <script src="script.js"></script>
+   <script src="midiThingy.js"></script>
+   <script>
+     let keybinds = ["d", "f", "j", "k"]
+
+     let has_user_opened_settings = false;
+
+     let settings_box = document.querySelector("#settings_box");
+     settings_box.style.visibility = "hidden";
+
+     let settings_btn = document.querySelector("#settings_btn")
+     settings_btn.addEventListener("click", ()=>{
+          settings_box.style.visibility = "visible";
+          has_user_opened_settings = true;
+          document.querySelector("#play_btn").style.backgroundColor = "rgb(254, 221, 143)";
+     })
+
+     let settings_keybind_container = document.querySelector("#settings_keybind_container")
+
+     for (let x = 0; x < 4; x++) {
+          let bababa = true;
+          settings_keybind_container.children[x].addEventListener("click", ()=>{
+               // Blinky blinky
+               if (bababa == false ) {
+                    return;
+               }
+               bababa = true;
+
+               let prev_text = settings_keybind_container.children[x].innerText;
+               let blink_loop = setInterval(()=>{
+                    if (settings_keybind_container.children[x].innerText == prev_text) {
+                         settings_keybind_container.children[x].innerText = ""
+                    } else {
+                         settings_keybind_container.children[x].innerText = prev_text
+                    }
+               }, 500)
+
+               function removable_key_thing(a) {
+                    if (("abcdefghijklmnopqrstuvwyz").includes(a.key)) {
+                         keybinds[x] = a.key
+                    }
+                    clearInterval(blink_loop);
+                    settings_keybind_container.children[x].innerText = a.key
+                    window.removeEventListener("keydown", removable_key_thing)
+               }
+
+               window.addEventListener("keydown", removable_key_thing)
+
+          })
+     }
+
+     document.querySelector("#close_settings_btn").addEventListener("click", () => {
+          settings_box.style.visibility = "hidden";
+     })
+
+     
+     
+   </script>
+</body>
+</html>
+ 

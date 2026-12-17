@@ -4,3 +4,22 @@ html, body {
     margin: 0;
     padding: 0;
 }
+
+button:hover {
+    transform:scale(1.1)
+}
+
+button:active {
+    transform: scale(0.8)
+}
+
+button {
+    height: 50%;
+     width: 100px; background-color: blanchedalmond; 
+     text-align: center; 
+     padding: 2% 0; 
+     display: inline-block; 
+     margin: auto 2%; 
+     line-height: 2px; 
+     border-radius: 12px;
+}

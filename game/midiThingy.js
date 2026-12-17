@@ -3,8 +3,15 @@ let y44_var1;
 let my_song_info;
 
 // Load song
-window.addEventListener("load", () => {
-    fetch("./12 13 25 test mid file.mid")
+document.querySelector("#play_btn").addEventListener("click", async () => {
+    if (has_user_opened_settings == false) {
+        alert("check your settings first")
+        return;
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 1000))
+
+    fetch("./Lofi Thursday Song but worse.mid")
     .then(async (a) => {
         let c = await a.arrayBuffer()
         let h = new Uint8Array(c)
@@ -148,6 +155,7 @@ function look_at_me(myHexString) {
                     case "92":
                     case "94":
                     case "93":
+                    case "90":
                     case "91": //note on
                         // Add to song.notes but make sure to add to right track (reason why we have yet another switch)
                         let mappings = {
@@ -167,6 +175,7 @@ function look_at_me(myHexString) {
                     case "82":
                     case "83":
                     case "84":
+                    case "80":
                         console.log(`${current_track_name}, ${current_delta_stuff.num_result}`)
                         time_counter += current_delta_stuff.num_result
                         current_track_data = current_track_data.substring(6)
